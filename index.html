@@ -3,415 +3,306 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مولد الترددات الصوتية</title>
-    <!-- تحميل Tailwind CSS للتصميم المتجاوب والحديث -->
+    <title>كاشف المعادن والمجال المغناطيسي</title>
+    <!-- تحميل Tailwind CSS للتصميم المتجاوب -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- خط تجوال العربي لوضوح وجمالية النصوص -->
+    <!-- خط تجوال العربي -->
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Tajawal', sans-serif;
-            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+            background: radial-gradient(circle at top, #111827 0%, #030712 100%);
             min-height: 100vh;
         }
-        /* تخصيص شريط التمرير (Slider) ليكون أنيقاً وسهل الاستخدام باللمس */
-        input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            background: #334155;
-            height: 12px;
-            border-radius: 9999px;
-            outline: none;
+        /* تأثير التوهج عند اكتشاف معدن قريب */
+        .alert-glow {
+            box-shadow: 0 0 35px rgba(239, 68, 68, 0.55);
+            border-color: rgba(239, 68, 68, 0.8) !important;
         }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: #38bdf8;
-            cursor: pointer;
-            box-shadow: 0 0 15px rgba(56, 189, 248, 0.7);
-            border: 3px solid #ffffff;
-            transition: transform 0.1s ease;
+        .safe-glow {
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
         }
-        input[type="range"]::-webkit-slider-thumb:active {
-            transform: scale(1.2);
-        }
-        input[type="range"]::-moz-range-thumb {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: #38bdf8;
-            cursor: pointer;
-            box-shadow: 0 0 15px rgba(56, 189, 248, 0.7);
-            border: 3px solid #ffffff;
-        }
-        .glow-active {
-            box-shadow: 0 0 25px rgba(16, 185, 129, 0.5);
+        /* حركة إبرة أو شريط المؤشر الدائري */
+        #gaugeArc {
+            transition: stroke-dashoffset 0.12s ease-out, stroke 0.2s ease;
         }
     </style>
 </head>
 <body class="text-slate-100 flex items-center justify-center p-4 sm:p-6">
 
-    <!-- الحاوية الرئيسية للتطبيق -->
-    <div class="w-full max-w-lg bg-slate-800/80 backdrop-blur-xl border border-slate-700 rounded-3xl p-6 sm:p-8 shadow-2xl">
+    <!-- الحاوية الرئيسية -->
+    <div id="mainCard" class="w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 rounded-3xl p-6 sm:p-8 shadow-2xl transition-all duration-300 safe-glow">
         
         <!-- العنوان -->
         <div class="text-center mb-6">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-l from-sky-400 to-emerald-400">
-                مولد الترددات الصوتية
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-l from-amber-400 to-emerald-400">
+                كاشف المعادن
             </h1>
-            <p class="text-slate-400 text-sm mt-1">تحكم في التردد وشكل الموجة الصوتية بدقة</p>
+            <p class="text-slate-400 text-sm mt-1">قياس المجال المغناطيسي بالميكروتيسلا (μT)</p>
         </div>
 
-        <!-- شاشة عرض الموجة الصوتية (Canvas) -->
-        <div class="relative w-full h-32 bg-slate-900/90 rounded-2xl border border-slate-700/80 overflow-hidden mb-6 shadow-inner">
-            <canvas id="waveCanvas" class="w-full h-full block"></canvas>
-            <div id="statusBadge" class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1.5">
-                <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-                <span id="statusText">متوقف</span>
-            </div>
-        </div>
-
-        <!-- عرض قيمة التردد الحالية -->
-        <div class="text-center mb-6">
-            <div class="inline-flex items-baseline gap-2 bg-slate-900/60 px-6 py-3 rounded-2xl border border-slate-700/50">
-                <span id="freqDisplay" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-sky-400 tabular-nums">440</span>
-                <span class="text-xl font-bold text-slate-400">Hz</span>
-            </div>
-        </div>
-
-        <!-- شريط التحكم في التردد -->
-        <div class="mb-6">
-            <div class="flex justify-between text-xs text-slate-400 font-medium mb-2 px-1">
-                <span>20 Hz (منخفض)</span>
-                <span>20,000 Hz (حاد)</span>
-            </div>
-            <!-- نستخدم مقياس لوغاريتمي عبر قيمة من 0 إلى 1000 ليكون التحكم دقيقاً في الترددات المنخفضة والعالية -->
-            <input type="range" id="freqSlider" min="0" max="1000" value="446" class="w-full cursor-pointer">
-            
-            <!-- أزرار ضبط دقيق (-1Hz, +1Hz, -10Hz, +10Hz) -->
-            <div class="flex justify-center gap-2 mt-4">
-                <button onclick="adjustFreq(-10)" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-bold transition active:scale-95">-10</button>
-                <button onclick="adjustFreq(-1)" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-bold transition active:scale-95">-1</button>
-                <button onclick="adjustFreq(1)" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-bold transition active:scale-95">+1</button>
-                <button onclick="adjustFreq(10)" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-bold transition active:scale-95">+10</button>
-            </div>
-        </div>
-
-        <!-- اختيار نوع الموجة -->
-        <div class="mb-6">
-            <label class="block text-xs text-slate-400 font-medium mb-2">شكل الموجة الصوتية:</label>
-            <div class="grid grid-cols-4 gap-2" id="waveTypeButtons">
-                <button data-type="sine" class="wave-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-white shadow-md transition">
-                    جيبية (نقية)
-                </button>
-                <button data-type="square" class="wave-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">
-                    مربعة
-                </button>
-                <button data-type="triangle" class="wave-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">
-                    مثلثية
-                </button>
-                <button data-type="sawtooth" class="wave-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">
-                    سن منشار
-                </button>
-            </div>
-        </div>
-
-        <!-- شريط التحكم في مستوى الصوت -->
-        <div class="mb-6">
-            <div class="flex justify-between text-xs text-slate-400 font-medium mb-2 px-1">
-                <span>مستوى الصوت</span>
-                <span id="volDisplay">50%</span>
-            </div>
-            <input type="range" id="volSlider" min="0" max="100" value="50" class="w-full cursor-pointer">
-        </div>
-
-        <!-- ترددات جاهزة للتجربة -->
-        <div class="mb-6">
-            <label class="block text-xs text-slate-400 font-medium mb-2">ترددات جاهزة للتجربة:</label>
-            <div class="flex flex-wrap gap-2">
-                <button onclick="setFrequency(40)" class="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 hover:border-sky-500 text-xs text-slate-300 transition">
-                    🔥 إطفاء اللهب (40Hz)
-                </button>
-                <button onclick="setFrequency(165)" class="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 hover:border-sky-500 text-xs text-slate-300 transition">
-                    💧 طرد الماء (165Hz)
-                </button>
-                <button onclick="setFrequency(440)" class="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 hover:border-sky-500 text-xs text-slate-300 transition">
-                    🎵 نغمة لا (440Hz)
-                </button>
-                <button onclick="setFrequency(800)" class="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 hover:border-sky-500 text-xs text-slate-300 transition">
-                    🍷 رنين زجاج (800Hz)
-                </button>
-            </div>
-        </div>
-
-        <!-- زر التشغيل والإيقاف الرئيسي -->
-        <button id="toggleBtn" class="w-full py-4 rounded-2xl bg-gradient-to-l from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xl font-extrabold shadow-lg transition transform active:scale-95 flex items-center justify-center gap-3">
-            <svg id="playIcon" class="w-7 h-7 fill-current" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z"/>
+        <!-- المؤشر الدائري (Gauge) -->
+        <div class="relative flex items-center justify-center my-6">
+            <svg class="w-60 h-60 transform -rotate-90" viewBox="0 0 200 200">
+                <!-- المسار الخلفي -->
+                <circle cx="100" cy="100" r="82" stroke="#1e293b" stroke-width="14" fill="none" />
+                <!-- المسار النشط -->
+                <circle id="gaugeArc" cx="100" cy="100" r="82" stroke="#10b981" stroke-width="14" fill="none"
+                        stroke-linecap="round" stroke-dasharray="515.22" stroke-dashoffset="515.22" />
             </svg>
-            <svg id="stopIcon" class="w-7 h-7 fill-current hidden" viewBox="0 0 24 24">
-                <path d="M6 6h12v12H6z"/>
-            </svg>
-            <span id="btnText">تشغيل الصوت</span>
-        </button>
 
-        <!-- تحذير صحي بسيط -->
-        <p class="text-center text-xs text-amber-400/80 mt-4">
-            ⚠️ تنبيه: يُنصح بخفض مستوى الصوت عند استخدام سماعات الأذن لحماية سمعك.
-        </p>
+            <!-- القيمة الرقمية في المنتصف -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="statusText" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-emerald-400 border border-slate-700 mb-2">
+                    في الانتظار
+                </span>
+                <div class="flex items-baseline gap-1">
+                    <span id="magValue" class="text-5xl font-extrabold tabular-nums text-white">0.0</span>
+                    <span class="text-sm font-bold text-slate-400">μT</span>
+                </div>
+                <span id="alertLabel" class="text-xs text-slate-400 mt-2 h-4 font-medium">
+                    جاهز للفحص
+                </span>
+            </div>
+        </div>
+
+        <!-- عرض المحاور الثلاثة (X, Y, Z) -->
+        <div class="grid grid-cols-3 gap-2 mb-6 text-center">
+            <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2.5">
+                <div class="text-xs text-slate-400 font-bold">X محور</div>
+                <div id="axisX" class="text-sm font-extrabold text-sky-400 tabular-nums mt-0.5">0.0</div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2.5">
+                <div class="text-xs text-slate-400 font-bold">Y محور</div>
+                <div id="axisY" class="text-sm font-extrabold text-emerald-400 tabular-nums mt-0.5">0.0</div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2.5">
+                <div class="text-xs text-slate-400 font-bold">Z محور</div>
+                <div id="axisZ" class="text-sm font-extrabold text-amber-400 tabular-nums mt-0.5">0.0</div>
+            </div>
+        </div>
+
+        <!-- أزرار التحكم -->
+        <div class="space-y-3">
+            <button id="startBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-lg font-extrabold shadow-lg transition transform active:scale-95">
+                تشغيل المستشعر الحقيقي
+            </button>
+
+            <div class="flex gap-2">
+                <button id="soundBtn" class="flex-1 py-2.5 rounded-xl bg-slate-800 border border-slate-700 hover:border-amber-400 text-sm font-bold text-slate-200 transition">
+                    🔊 الصوت: مفعّل
+                </button>
+                <button id="simBtn" class="flex-1 py-2.5 rounded-xl bg-slate-800 border border-slate-700 hover:border-sky-400 text-sm font-bold text-slate-200 transition">
+                    🧪 وضع المحاكاة
+                </button>
+            </div>
+        </div>
+
+        <!-- صندوق الرسائل والتنبيهات -->
+        <div id="infoBox" class="mt-5 p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 text-xs text-slate-300 leading-relaxed text-center">
+            💡 <strong>ملاحظة:</strong> يعمل المستشعر الحقيقي على متصفح <strong>Chrome</strong> في هواتف أندرويد عبر رابط آمن (HTTPS). المجال الطبيعي للأرض يتراوح بين <strong>30 إلى 60 μT</strong>.
+        </div>
     </div>
 
     <script>
-        // المتغيرات الأساسية لواجهة الصوت (Web Audio API)
-        let audioCtx = null;
-        let oscillator = null;
-        let gainNode = null;
-        let isPlaying = false;
-
-        // الإعدادات الافتراضية
-        let currentFreq = 440;
-        let currentWaveType = 'sine';
-        let currentVolume = 0.5;
-        const minFreq = 20;
-        const maxFreq = 20000;
-
         // عناصر الواجهة
-        const freqSlider = document.getElementById('freqSlider');
-        const freqDisplay = document.getElementById('freqDisplay');
-        const volSlider = document.getElementById('volSlider');
-        const volDisplay = document.getElementById('volDisplay');
-        const toggleBtn = document.getElementById('toggleBtn');
-        const btnText = document.getElementById('btnText');
-        const playIcon = document.getElementById('playIcon');
-        const stopIcon = document.getElementById('stopIcon');
-        const statusDot = document.getElementById('statusDot');
+        const mainCard = document.getElementById('mainCard');
+        const gaugeArc = document.getElementById('gaugeArc');
+        const magValue = document.getElementById('magValue');
         const statusText = document.getElementById('statusText');
-        const waveButtons = document.querySelectorAll('.wave-btn');
-        const canvas = document.getElementById('waveCanvas');
-        const ctx = canvas.getContext('2d');
+        const alertLabel = document.getElementById('alertLabel');
+        const axisX = document.getElementById('axisX');
+        const axisY = document.getElementById('axisY');
+        const axisZ = document.getElementById('axisZ');
+        const startBtn = document.getElementById('startBtn');
+        const soundBtn = document.getElementById('soundBtn');
+        const simBtn = document.getElementById('simBtn');
+        const infoBox = document.getElementById('infoBox');
 
-        // دوال التحويل بين القيمة الخطية للشريط (0-1000) والتردد اللوغاريتمي (20-20000 Hz)
-        function sliderToFreq(value) {
-            return Math.round(minFreq * Math.pow(maxFreq / minFreq, value / 1000));
-        }
+        // متغيرات الحالة
+        const MAX_CIRCUMFERENCE = 515.22;
+        const MAX_UT = 200; // أقصى قيمة في المؤشر البصري
+        let sensor = null;
+        let isRunning = false;
+        let isSimulating = false;
+        let simInterval = null;
+        let soundEnabled = true;
 
-        function freqToSlider(freq) {
-            return Math.round(1000 * Math.log(freq / minFreq) / Math.log(maxFreq / minFreq));
-        }
+        // متغيرات الصوت (Web Audio API)
+        let audioCtx = null;
+        let lastBeepTime = 0;
 
-        // تحديث حجم لوحة الرسم (Canvas) لتتناسب مع الشاشة
-        function resizeCanvas() {
-            const rect = canvas.parentElement.getBoundingClientRect();
-            canvas.width = rect.width;
-            canvas.height = rect.height;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+        // دالة لإصدار صفير متقطع تزداد سرعته وحدته مع قوة المجال المغناطيسي
+        function playBeep(magnitude) {
+            if (!soundEnabled || magnitude < 65) return;
 
-        // متغير لتحريك الموجة البصرية
-        let phase = 0;
+            const now = Date.now();
+            // كلما زادت القيمة، قلّ الفاصل الزمني بين النبضات
+            const interval = Math.max(70, 500 - (magnitude - 65) * 3.2);
+            if (now - lastBeepTime < interval) return;
+            lastBeepTime = now;
 
-        // حلقة رسم الموجة الصوتية بشكل مستمر
-        function drawWave() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // رسم خط المنتصف الخافت
-            ctx.beginPath();
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
-            ctx.lineWidth = 1;
-            ctx.moveTo(0, canvas.height / 2);
-            ctx.lineTo(canvas.width, canvas.height / 2);
-            ctx.stroke();
-
-            // إعداد رسم الموجة
-            ctx.beginPath();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = isPlaying ? '#38bdf8' : '#475569';
-            if (isPlaying) {
-                ctx.shadowColor = '#38bdf8';
-                ctx.shadowBlur = 10;
-            } else {
-                ctx.shadowBlur = 0;
-            }
-
-            const width = canvas.width;
-            const height = canvas.height;
-            const midY = height / 2;
-            // ارتفاع الموجة يتأثر بمستوى الصوت وحالة التشغيل
-            const amplitude = isPlaying ? (height / 2.6) * currentVolume : (height / 6);
-            // عدد الدورات الظاهرة يزداد مع زيادة التردد (بشكل بصري مريح للعين)
-            const visualCycles = 2 + Math.log10(currentFreq / 10) * 4;
-
-            for (let x = 0; x < width; x++) {
-                const t = (x / width) * visualCycles * Math.PI * 2 + phase;
-                let yOffset = 0;
-
-                if (currentWaveType === 'sine') {
-                    yOffset = Math.sin(t);
-                } else if (currentWaveType === 'square') {
-                    yOffset = Math.sin(t) >= 0 ? 1 : -1;
-                } else if (currentWaveType === 'triangle') {
-                    yOffset = (2 / Math.PI) * Math.asin(Math.sin(t));
-                } else if (currentWaveType === 'sawtooth') {
-                    const normalized = (t / (Math.PI * 2)) % 1;
-                    yOffset = 2 * (normalized < 0 ? normalized + 1 : normalized) - 1;
-                }
-
-                const y = midY - yOffset * amplitude;
-                if (x === 0) {
-                    ctx.moveTo(x, y);
-                } else {
-                    ctx.lineTo(x, y);
-                }
-            }
-            ctx.stroke();
-
-            if (isPlaying) {
-                // سرعة حركة الموجة تزداد مع التردد
-                phase -= 0.05 + (Math.log10(currentFreq) * 0.03);
-            }
-            requestAnimationFrame(drawWave);
-        }
-
-        // تحديث التردد في الواجهة وفي مولد الصوت
-        function updateFrequency(newFreq) {
-            currentFreq = Math.max(minFreq, Math.min(maxFreq, newFreq));
-            freqDisplay.textContent = currentFreq;
-            freqSlider.value = freqToSlider(currentFreq);
-
-            if (oscillator && audioCtx) {
-                // تغيير سلس يمنع أصوات الطقطقة عند تحريك الشريط
-                oscillator.frequency.setTargetAtTime(currentFreq, audioCtx.currentTime, 0.015);
-            }
-        }
-
-        // دالة لتعديل التردد بمقدار معين (+1, -1, +10, -10)
-        window.adjustFreq = function(delta) {
-            updateFrequency(currentFreq + delta);
-        };
-
-        // دالة للأزرار الجاهزة
-        window.setFrequency = function(freq) {
-            updateFrequency(freq);
-        };
-
-        // تشغيل أو إيقاف الصوت
-        function toggleSound() {
             try {
-                if (!isPlaying) {
-                    // إنشاء AudioContext عند أول تفاعل من المستخدم (مطلوب في جميع المتصفحات)
-                    if (!audioCtx) {
-                        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                        audioCtx = new AudioContextClass();
-                    }
-                    if (audioCtx.state === 'suspended') {
-                        audioCtx.resume();
-                    }
-
-                    // إنشاء المذبذب ومضخم الصوت
-                    oscillator = audioCtx.createOscillator();
-                    gainNode = audioCtx.createGain();
-
-                    oscillator.type = currentWaveType;
-                    oscillator.frequency.setValueAtTime(currentFreq, audioCtx.currentTime);
-
-                    // رفع الصوت تدريجياً لمنع فرقعة السماعة
-                    gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
-                    gainNode.gain.exponentialRampToValueAtTime(Math.max(0.001, currentVolume), audioCtx.currentTime + 0.05);
-
-                    oscillator.connect(gainNode);
-                    gainNode.connect(audioCtx.destination);
-                    oscillator.start();
-
-                    isPlaying = true;
-                    updateUIState();
-                } else {
-                    // خفض الصوت تدريجياً ثم إيقاف المذبذب
-                    if (gainNode && oscillator) {
-                        gainNode.gain.setValueAtTime(gainNode.gain.value, audioCtx.currentTime);
-                        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
-                        const oldOsc = oscillator;
-                        setTimeout(() => {
-                            try {
-                                oldOsc.stop();
-                                oldOsc.disconnect();
-                            } catch (e) {}
-                        }, 60);
-                        oscillator = null;
-                    }
-                    isPlaying = false;
-                    updateUIState();
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
                 }
-            } catch (error) {
-                console.error("خطأ في تشغيل الصوت:", error);
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                // رفع التردد كلما اقترب المعدن
+                const freq = Math.min(1800, 400 + (magnitude - 65) * 8);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.085);
+            } catch (e) {
+                console.error("خطأ في تشغيل الصوت:", e);
             }
         }
 
-        // تحديث مظهر الزر والحالة
-        function updateUIState() {
-            if (isPlaying) {
-                btnText.textContent = "إيقاف الصوت";
-                playIcon.classList.add('hidden');
-                stopIcon.classList.remove('hidden');
-                toggleBtn.classList.remove('from-sky-500', 'to-blue-600', 'hover:from-sky-400', 'hover:to-blue-500');
-                toggleBtn.classList.add('from-emerald-500', 'to-teal-600', 'hover:from-emerald-400', 'hover:to-teal-500', 'glow-active');
-                statusDot.classList.remove('bg-slate-500');
-                statusDot.classList.add('bg-emerald-400', 'animate-pulse');
-                statusText.textContent = "جاري البث";
-                statusText.classList.add('text-emerald-400');
+        // تحديث الواجهة بالقراءات الجديدة
+        function updateReading(x, y, z) {
+            const magnitude = Math.sqrt(x * x + y * y + z * z);
+
+            magValue.textContent = magnitude.toFixed(1);
+            axisX.textContent = x.toFixed(1);
+            axisY.textContent = y.toFixed(1);
+            axisZ.textContent = z.toFixed(1);
+
+            // حساب امتلاء القوس الدائري
+            const ratio = Math.min(1, magnitude / MAX_UT);
+            gaugeArc.style.strokeDashoffset = MAX_CIRCUMFERENCE * (1 - ratio);
+
+            // تغيير الألوان والحالة حسب شدة المجال المغناطيسي
+            if (magnitude < 65) {
+                // مجال طبيعي (الأرض)
+                gaugeArc.style.stroke = '#10b981'; // أخضر
+                statusText.textContent = isSimulating ? 'محاكاة: طبيعي' : 'مجال طبيعي';
+                statusText.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-emerald-400 border border-slate-700 mb-2';
+                alertLabel.textContent = 'لا يوجد معدن قريب';
+                alertLabel.className = 'text-xs text-slate-400 mt-2 h-4 font-medium';
+                mainCard.classList.remove('alert-glow');
+                mainCard.classList.add('safe-glow');
+            } else if (magnitude < 110) {
+                // جسم معدني قريب
+                gaugeArc.style.stroke = '#f59e0b'; // أصفر/برتقالي
+                statusText.textContent = 'اقتراب من معدن';
+                statusText.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-900/50 text-amber-300 border border-amber-500/50 mb-2';
+                alertLabel.textContent = 'تم رصد تغير مغناطيسي!';
+                alertLabel.className = 'text-xs text-amber-400 mt-2 h-4 font-bold';
+                mainCard.classList.remove('alert-glow');
             } else {
-                btnText.textContent = "تشغيل الصوت";
-                playIcon.classList.remove('hidden');
-                stopIcon.classList.add('hidden');
-                toggleBtn.classList.add('from-sky-500', 'to-blue-600', 'hover:from-sky-400', 'hover:to-blue-500');
-                toggleBtn.classList.remove('from-emerald-500', 'to-teal-600', 'hover:from-emerald-400', 'hover:to-teal-500', 'glow-active');
-                statusDot.classList.add('bg-slate-500');
-                statusDot.classList.remove('bg-emerald-400', 'animate-pulse');
-                statusText.textContent = "متوقف";
-                statusText.classList.remove('text-emerald-400');
+                // معدن أو مغناطيس قوي جداً
+                gaugeArc.style.stroke = '#ef4444'; // أحمر
+                statusText.textContent = 'معدن قوي جداً!';
+                statusText.className = 'text-xs font-bold px-3 py-1 rounded-full bg-red-900/60 text-red-300 border border-red-500/60 mb-2 animate-pulse';
+                alertLabel.textContent = '⚠️ جسم معدني / مغناطيس قريب!';
+                alertLabel.className = 'text-xs text-red-400 mt-2 h-4 font-extrabold';
+                mainCard.classList.add('alert-glow');
+                mainCard.classList.remove('safe-glow');
             }
+
+            playBeep(magnitude);
         }
 
-        // أحداث التحكم بالشريط والأزرار
-        freqSlider.addEventListener('input', (e) => {
-            updateFrequency(sliderToFreq(e.target.value));
-        });
+        // إيقاف أي وضع نشط
+        function stopAll() {
+            if (sensor) {
+                try { sensor.stop(); } catch (e) {}
+                sensor = null;
+            }
+            if (simInterval) {
+                clearInterval(simInterval);
+                simInterval = null;
+            }
+            isRunning = false;
+            isSimulating = false;
+            startBtn.textContent = 'تشغيل المستشعر الحقيقي';
+            startBtn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-lg font-extrabold shadow-lg transition transform active:scale-95';
+            simBtn.textContent = '🧪 وضع المحاكاة';
+        }
 
-        volSlider.addEventListener('input', (e) => {
-            currentVolume = e.target.value / 100;
-            volDisplay.textContent = `${e.target.value}%`;
-            if (gainNode && isPlaying && audioCtx) {
-                gainNode.gain.setTargetAtTime(currentVolume, audioCtx.currentTime, 0.02);
+        // تشغيل المستشعر الحقيقي
+        startBtn.addEventListener('click', () => {
+            if (isRunning) {
+                stopAll();
+                statusText.textContent = 'متوقف';
+                return;
+            }
+
+            stopAll();
+
+            if (!('Magnetometer' in window)) {
+                infoBox.innerHTML = '⚠️ <strong>تنبيه:</strong> متصفحك أو جهازك الحالي لا يدعم واجهة <code>Magnetometer</code> مباشرة. يمكنك تجربة <strong>وضع المحاكاة</strong> لرؤية كيف يعمل التطبيق!';
+                return;
+            }
+
+            try {
+                sensor = new Magnetometer({ frequency: 20 });
+                sensor.addEventListener('reading', () => {
+                    updateReading(sensor.x, sensor.y, sensor.z);
+                });
+                sensor.addEventListener('error', (event) => {
+                    if (event.error.name === 'NotAllowedError') {
+                        infoBox.innerHTML = '⚠️ لم يتم منح صلاحية الوصول إلى مستشعر المغناطيس.';
+                    } else {
+                        infoBox.innerHTML = `⚠️ تعذر تشغيل المستشعر: ${event.error.name}. جرب <strong>وضع المحاكاة</strong>.`;
+                    }
+                    stopAll();
+                });
+
+                sensor.start();
+                isRunning = true;
+                startBtn.textContent = 'إيقاف الكاشف';
+                startBtn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-l from-red-500 to-rose-600 hover:from-red-400 hover:to-rose-500 text-white text-lg font-extrabold shadow-lg transition transform active:scale-95';
+                infoBox.innerHTML = '✅ المستشعر يعمل الآن! قرّب الهاتف من أي معدن (مثل مفتاح، مقص، أو مغناطيس).';
+            } catch (error) {
+                infoBox.innerHTML = '⚠️ المتصفح يمنع تشغيل المستشعر في هذه البيئة. اضغط على <strong>وضع المحاكاة</strong> للتجربة.';
             }
         });
 
-        waveButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                // تحديث الزر النشط
-                waveButtons.forEach(b => {
-                    b.classList.remove('bg-sky-500', 'text-white', 'shadow-md');
-                    b.classList.add('bg-slate-700', 'text-slate-300');
-                });
-                btn.classList.remove('bg-slate-700', 'text-slate-300');
-                btn.classList.add('bg-sky-500', 'text-white', 'shadow-md');
+        // تشغيل/إيقاف وضع المحاكاة
+        simBtn.addEventListener('click', () => {
+            if (isSimulating) {
+                stopAll();
+                statusText.textContent = 'متوقف';
+                return;
+            }
 
-                currentWaveType = btn.dataset.type;
-                if (oscillator) {
-                    oscillator.type = currentWaveType;
-                }
-            });
+            stopAll();
+            isSimulating = true;
+            simBtn.textContent = '⏹ إيقاف المحاكاة';
+            infoBox.innerHTML = '🧪 <strong>وضع المحاكاة يعمل:</strong> يتم توليد قراءات افتراضية تحاكي اقتراب الهاتف من قطعة معدن ثم ابتعاده.';
+
+            let t = 0;
+            simInterval = setInterval(() => {
+                t += 0.08;
+                // موجة تحاكي الاقتراب والابتعاد من معدن
+                const wave = (Math.sin(t) + 1) / 2; // من 0 إلى 1
+                const base = 35 + wave * 130;
+                const x = base * 0.6 + (Math.random() * 4 - 2);
+                const y = base * 0.5 + (Math.random() * 4 - 2);
+                const z = base * 0.62 + (Math.random() * 4 - 2);
+                updateReading(x, y, z);
+            }, 80);
         });
 
-        toggleBtn.addEventListener('click', toggleSound);
-
-        // بدء التشغيل المبدئي لرسم الموجة عند تحميل الصفحة
-        window.onload = function() {
-            updateFrequency(440);
-            drawWave();
-        };
+        // تفعيل/كتم الصوت
+        soundBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundBtn.textContent = soundEnabled ? '🔊 الصوت: مفعّل' : '🔇 الصوت: مكتوم';
+        });
     </script>
 </body>
 </html>
